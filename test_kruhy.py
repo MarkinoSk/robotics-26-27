@@ -48,6 +48,23 @@ class TargetTests(unittest.TestCase):
         frame = np.full((300, 300, 3), 255, dtype=np.uint8)
         self.assertEqual(kruhy.detect_targets(frame), [])
 
+    def test_pale_green_outer_ring_and_pinkish_red(self):
+        colors = ["zlta", "modra", "cervena", "cierna", "zelena"]
+        frame = np.full((300, 300, 3), 124, dtype=np.uint8)
+        pale_green = cv2.cvtColor(
+            np.uint8([[[65, 81, 136]]]), cv2.COLOR_HSV2BGR
+        )[0, 0].tolist()
+        pink_red = cv2.cvtColor(
+            np.uint8([[[168, 180, 180]]]), cv2.COLOR_HSV2BGR
+        )[0, 0].tolist()
+        ring_colors = dict(COLORS, zelena=pale_green, cervena=pink_red)
+        for i in range(4, -1, -1):
+            cv2.circle(frame, (150, 150), (i + 1) * 18, ring_colors[colors[i]], -1)
+        targets = kruhy.detect_targets(frame)
+        self.assertEqual(len(targets), 1)
+        self.assertAlmostEqual(targets[0][2], 90, delta=3)
+        self.assertEqual(targets[0][3], colors)
+
 
 if __name__ == "__main__":
     unittest.main()
